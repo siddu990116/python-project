@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siddarth | Time Converter</title>
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --bg: #0a0a0c;
+            --card: rgba(255, 255, 255, 0.05);
+            --text: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* Animated Background Gradient */
+        .bg-animate {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(circle at 50% 50%, #1e293b 0%, #0a0a0c 100%);
+            animation: pulseBg 10s infinite alternate;
+        }
+
+        @keyframes pulseBg {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        /* Large Blinking "SIDDARTH" Background Text */
+        .watermark {
+            position: absolute;
+            font-size: 15vw;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.03);
+            white-space: nowrap;
+            z-index: -1;
+            user-select: none;
+            animation: blinkGlow 4s infinite ease-in-out;
+            text-transform: uppercase;
+            letter-spacing: 20px;
+        }
+
+        @keyframes blinkGlow {
+            0%, 100% { opacity: 0.02; filter: blur(5px); transform: scale(0.95); color: #fff; }
+            50% { opacity: 0.08; filter: blur(0px); transform: scale(1); color: var(--primary); }
+        }
+
+        /* Converter Card */
+        .container {
+            background: var(--card);
+            backdrop-filter: blur(15px);
+            padding: 3rem;
+            border-radius: 30px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5), inset 0 0 1px 1px rgba(255,255,255,0.1);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: containerAppear 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes containerAppear {
+            from { opacity: 0; transform: rotateX(-20deg) translateY(50px); }
+            to { opacity: 1; transform: rotateX(0) translateY(0); }
+        }
+
+        h2 { 
+            margin-bottom: 2rem; 
+            font-weight: 300; 
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #00f2fe, #4facfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        input {
+            width: 90%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+        }
+
+        .results {
+            margin-top: 2.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .result-box {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s;
+            animation: fadeIn 0.5s both;
+        }
+
+        .result-box:hover {
+            background: rgba(0, 242, 254, 0.1);
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .number {
+            display: block;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+        }
+
+        .label { 
+            font-size: 0.7rem; 
+            opacity: 0.6; 
+            text-transform: uppercase; 
+            letter-spacing: 2px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* Staggered animation for boxes */
+        .result-box:nth-child(1) { animation-delay: 0.2s; }
+        .result-box:nth-child(2) { animation-delay: 0.3s; }
+        .result-box:nth-child(3) { animation-delay: 0.4s; }
+        .result-box:nth-child(4) { animation-delay: 0.5s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-animate"></div>
+<div class="watermark">SIDDARTH</div>
+
+<div class="container">
+    <h2>Days Converter</h2>
+    <input type="number" id="daysInput" placeholder="Enter days..." oninput="convertTime()">
+
+    <div class="results">
+        <div class="result-box">
+            <span class="number" id="years">0</span>
+            <span class="label">Years</span>
+        </div>
+        <div class="result-box">
+            <span class="number" id="months">0</span>
+            <span class="label">Months</span>
+        </div>
+        <div class="result-box">
+            <span class="number" id="weeks">0</span>
+            <span class="label">Weeks</span>
+        </div>
+        <div class="result-box">
+            <span class="number" id="days">0</span>
+            <span class="label">Days</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    function convertTime() {
+        let totalDays = document.getElementById('daysInput').value;
+        
+        if (totalDays <= 0 || totalDays === "") {
+            resetValues();
+            return;
+        }
+
+        // Logic
+        const years = Math.floor(totalDays / 365);
+        let remainder = totalDays % 365;
+
+        const months = Math.floor(remainder / 30.44);
+        remainder = Math.round(remainder % 30.44);
+
+        const weeks = Math.floor(remainder / 7);
+        const days = remainder % 7;
+
+        // Visual update
+        updateElement('years', years);
+        updateElement('months', months);
+        updateElement('weeks', weeks);
+        updateElement('days', days);
+    }
+
+    function updateElement(id, value) {
+        const el = document.getElementById(id);
+        el.innerText = value;
+        // Small pop animation when number changes
+        el.style.animation = 'none';
+        el.offsetHeight; /* trigger reflow */
+        el.style.animation = 'fadeIn 0.3s ease-out';
+    }
+
+    function resetValues() {
+        document.getElementById('years').innerText = 0;
+        document.getElementById('months').innerText = 0;
+        document.getElementById('weeks').innerText = 0;
+        document.getElementById('days').innerText = 0;
+    }
+</script>
+
+</body>
+</html>
